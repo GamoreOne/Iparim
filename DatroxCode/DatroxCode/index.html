@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datrox code · Запчасти</title>
+<style>
+:root{
+  --bg:#070708;
+  --card:#121214;
+  --line:#2a2226;
+  --tx:#f5f0f1;
+  --mut:#9a8e92;
+  --ac:#e5484d;
+  --ac2:#ff6b6b;
+  --ac3:#a1252b;
+  --glow:rgba(229,72,77,.45);
+  --glow2:rgba(255,107,107,.3);
+  --glass:rgba(18,16,18,.55);
+  --gline:rgba(255,120,130,.12);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--tx);
+  font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;
+  overflow-x:hidden;
+}
+input,button,select{font:inherit;color:inherit}
+input,select{
+  width:100%;padding:12px 14px;
+  background:rgba(20,16,32,.7);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  transition:border-color .2s,box-shadow .2s;
+}
+input:focus-visible,button:focus-visible,select:focus-visible{
+  outline:none;border-color:var(--ac2);
+  box-shadow:0 0 0 3px rgba(229,72,77,.3);
+}
+button{
+  cursor:pointer;padding:11px 16px;
+  background:rgba(20,16,32,.7);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .2s,background .2s,filter .2s;
+}
+button:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(229,72,77,.5)}
+button:active:not(:disabled){transform:translateY(0) scale(.97)}
+button.pr{
+  background:linear-gradient(135deg,#ff5a5f 0%,#e5484d 50%,#a1252b 100%);
+  border:none;color:#fff;font-weight:650;
+  box-shadow:0 8px 28px var(--glow),inset 0 1px 0 rgba(255,255,255,.2);
+}
+button.pr:hover:not(:disabled){filter:brightness(1.1);box-shadow:0 10px 36px var(--glow2)}
+button:disabled{opacity:.38;cursor:default;transform:none!important}
+.wrap{max-width:880px;margin:0 auto;padding:16px}
+.row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.row>*{flex:1}.row>button{flex:0 0 auto}
+.mut{color:var(--mut);font-size:13.5px}
+.card{
+  display:flex;gap:14px;align-items:center;
+  background:var(--glass);
+  border:1px solid var(--gline);
+  border-radius:var(--radius);
+  padding:14px;
+  margin-bottom:10px;cursor:pointer;
+  backdrop-filter:blur(20px) saturate(140%);
+  -webkit-backdrop-filter:blur(20px) saturate(140%);
+  box-shadow:0 4px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);
+  transition:border-color .25s,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s;
+  animation:cardIn .4s cubic-bezier(.2,.8,.2,1) both;
+}
+.card:hover{
+  border-color:rgba(229,72,77,.45);
+  transform:translateY(-3px);
+  box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 1px rgba(229,72,77,.15);
+}
+.card.out{opacity:.5}
+.box{
+  background:linear-gradient(145deg,#ff5a5f,#a1252b);
+  border:0;color:#fff;font-weight:750;
+  min-width:70px;padding:12px 10px;border-radius:12px;
+  box-shadow:0 6px 18px var(--glow);
+  text-align:center;letter-spacing:.02em;
+}
+.info{flex:1;min-width:0;overflow-wrap:anywhere}
+.qty{font-weight:700;white-space:nowrap}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.use{padding:8px 14px;font-size:13.5px;min-height:40px}
+.tag{color:var(--ac);font-weight:700}
+dialog{
+  background:rgba(12,10,20,.88);
+  color:var(--tx);
+  border:1px solid var(--gline);
+  border-radius:20px;
+  width:min(480px,94vw);padding:20px;
+  max-height:88vh;overflow:auto;
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  box-shadow:0 24px 64px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);
+}
+dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+dialog[open]{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
+label{display:block;margin:12px 0 5px;color:var(--mut);font-size:13px;font-weight:500}
+#err{color:var(--ac);min-height:22px;margin-top:10px;font-size:14px}
+#st{cursor:pointer}
+/* ambient background */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(229,72,77,.16),transparent 55%),
+    radial-gradient(ellipse 50% 40% at 100% 100%,rgba(161,37,43,.12),transparent 50%),
+    radial-gradient(ellipse 40% 30% at 0% 80%,rgba(80,20,25,.1),transparent 45%),
+    var(--bg);
+}
+#cv{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.85;pointer-events:none}
+/* login */
+#lg{
+  min-height:92vh;max-width:400px;margin:0 auto;
+  display:flex;flex-direction:column;justify-content:center;
+  position:relative;animation:fadeIn .9s cubic-bezier(.2,.8,.2,1);
+}
+#lg input{background:rgba(16,12,28,.75);backdrop-filter:blur(12px)}
+.brand{
+  margin:0;font:800 clamp(42px,11vw,68px)/.95 system-ui,sans-serif;
+  letter-spacing:-.04em;
+  background:linear-gradient(135deg,#fff 15%,#ff8a9a 55%,#e5484d 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 32px rgba(255,59,92,.35));
+}
+.brand em{font-style:normal;background:linear-gradient(135deg,#ff6b6b,#e5484d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top i{font-style:normal;background:linear-gradient(135deg,#ff6b6b,#e5484d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{
+  margin:10px 0 28px;font-size:12px;color:var(--mut);
+  letter-spacing:.32em;text-transform:uppercase;font-weight:600;
+}
+#lg:after{
+  content:'PCB  ·  COMPONENTS  ·  SCOPE';
+  display:block;margin-top:40px;
+  color:rgba(143,135,168,.55);
+  font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.28em;
+}
+.top{
+  display:flex;align-items:baseline;gap:12px;
+  position:sticky;top:0;z-index:5;
+  margin:0 -16px 14px;padding:14px 16px;
+  background:rgba(5,4,10,.65);
+  backdrop-filter:blur(24px) saturate(150%);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+  border-bottom:1px solid var(--gline);
+}
+.top b{font:800 20px/1 system-ui,sans-serif}
+#app{animation:fade .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px) scale(.98)}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.95)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  #app,dialog[open],.card,#lg{animation:none}
+}
+#toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+  display:flex;gap:12px;align-items:center;
+  background:rgba(14,12,22,.9);border:1px solid rgba(229,72,77,.4);
+  border-radius:14px;padding:12px 16px;z-index:20;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);animation:pop .3s cubic-bezier(.2,.8,.2,1);
+  backdrop-filter:blur(16px);
+}
+.hrow{display:flex;gap:10px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.hide{display:none!important}
+#plab{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9}
+.lab{background:#fff;color:#000;width:58mm;height:40mm;padding:2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;overflow:hidden}
+.lab b{font:800 11mm/1 Arial,sans-serif}
+.lab svg{width:52mm;height:13mm}
+#lt{width:100%;max-height:10mm;overflow:hidden;text-align:center;font:700 5mm/1.1 Arial,sans-serif;overflow-wrap:anywhere}
+.chip{padding:7px 14px;border-radius:999px;font-size:13.5px;min-height:38px}
+@media screen{.lab{zoom:1.5}}
+@media print{
+  @page{size:58mm 40mm;margin:0}
+  html,body{background:#fff}
+  body>*:not(#plab){display:none!important}
+  #plab{position:static;display:block!important;background:#fff}
+  .np{display:none!important}
+}
+body{font-size:16.5px}
+button,input,select{min-height:48px}
+.row.big>button{flex:1 1 0;min-height:52px;font-size:15px}
+.row.big>#mn{flex:0 0 auto}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+.bch{
+  flex:0 0 auto;border-radius:999px;padding:8px 16px;min-height:40px;
+  transition:background .2s,transform .15s,box-shadow .2s;
+}
+.bch:hover{transform:scale(1.05)}
+.bch.on{
+  background:linear-gradient(135deg,#ff5a5f,#a1252b);
+  border:none;color:#fff;
+  box-shadow:0 4px 16px var(--glow);
+}
+.chk{display:flex;align-items:center;gap:8px;margin:12px 0 0}
+.chk input{width:auto;min-height:0}
+.mi{width:100%;margin-bottom:8px;text-align:left;border-radius:12px}
+.mi.accent{border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.14)}
+.mi.danger{border-color:rgba(255,59,92,.4);background:rgba(255,59,92,.1)}
+.mhr{border:none;border-top:1px solid var(--gline);margin:12px 0}
+.scoreboard{
+  margin-top:12px;padding:12px 14px;border-radius:14px;
+  background:rgba(20,14,36,.7);border:1px solid var(--gline);
+  font:600 13px/1.55 ui-monospace,monospace;color:var(--mut);
+}
+.scoreboard b{color:var(--tx);font-weight:700}
+.scoreboard .s-row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.scoreboard .s-hot{color:#e5484d}
+.scoreboard .s-ok{color:#ff8a9a}
+
+.steps{
+  padding:20px;border:1px solid var(--gline);border-radius:var(--radius);
+  background:var(--glass);backdrop-filter:blur(16px);
+}
+.steps ol{margin:12px 0 0;padding-left:22px;line-height:1.95}
+#xlmain{
+  background:rgba(229,72,77,.14);
+  border-color:rgba(229,72,77,.4);
+}
+#xlmain:hover{background:rgba(229,72,77,.22)}
+@media(max-width:520px){
+  .wrap{padding:12px}
+  .row.big{gap:8px}
+  .row.big>button{font-size:12.5px;padding:10px 6px}
+  .card{gap:10px;padding:12px}
+  .side{gap:4px}.use{padding:7px 10px}
+}
+
+.scan-dlg{width:min(420px,94vw)}
+.scan-mode .mi{width:100%}
+.scan-result{margin-top:12px;max-height:40vh;overflow:auto;border:1px solid var(--gline);border-radius:12px;padding:10px;background:rgba(0,0,0,.25)}
+.scan-result .sr-head{font-weight:700;margin-bottom:8px}
+.scan-result .sr-item{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.scan-result .sr-item:last-child{border-bottom:0}
+</style></head><body>
+
+<canvas id="cv"></canvas>
+<div class="wrap">
+<div id="lg">
+<h1 class="brand">Datrox <em>code</em></h1><div class="sub">Запчасти</div>
+<label>Пароль</label><input id="pw" type="password" autocomplete="current-password" autofocus>
+<label class="chk"><input id="sp" type="checkbox"> Показать пароль</label>
+<label class="chk"><input id="remember" type="checkbox"> Запомнить до закрытия вкладки</label>
+<div id="su" class="hide">
+<label>Повторите пароль</label><input id="pw2" type="password">
+<label>Токен GitHub (нужен один раз)</label><input id="tk" type="password" autocomplete="off">
+</div>
+<div class="row" style="margin-top:12px"><button class="pr" id="go">Войти</button></div>
+<div id="err"></div>
+</div>
+
+<div id="app" class="hide">
+<div class="top"><b>Datrox <i>code</i></b><span class="mut">Мастерская · склад деталей</span></div>
+<input id="q" placeholder="Найти запчасть…" style="margin-bottom:10px"><input id="bx" type="hidden"><datalist id="bl"></datalist>
+<div id="bchips" class="chips"></div>
+<div class="row big">
+  <button class="pr" id="add">Добавить запчасть</button>
+  <button id="nb">Создать коробку</button>
+  <button id="scan-btn">Сканер</button>
+  <button id="xlmain">Excel</button>
+  <button id="mn">Меню</button>
+</div>
+<div class="mut"><span id="cnt"></span> · <span id="st"></span> <button id="pb" class="hide">Печать этикетки</button> <button id="eb" class="hide">Название</button></div><br>
+<div id="list"></div>
+</div>
+
+<dialog id="dlg"><b id="dt"></b>
+<label>Коробка №</label><select id="f_box"></select>
+<label>Название</label><input id="f_name">
+<label>Категория</label><input id="f_cat" list="cats"><datalist id="cats"></datalist>
+<label>Совместимые модели</label><input id="f_models">
+<label>Количество</label><div class="row"><button id="qm">−</button><input id="f_qty" type="number" min="0" inputmode="numeric" style="text-align:center"><button id="qp">+</button></div>
+<label>Заметка</label><input id="f_note">
+<div class="row" style="margin-top:14px"><button class="pr" id="sv">Сохранить</button><button id="del">Удалить</button><button id="cl">Отмена</button></div>
+</dialog>
+</div>
+
+<dialog id="mdlg"><b>Меню</b>
+<div id="scoreboard" class="scoreboard"></div>
+<div style="margin-top:10px">
+<button class="mi" id="hs">История расхода</button>
+<button class="mi" id="xl">↓ Скачать Excel-файл</button>
+<button class="mi" id="il">↑ Загрузить Excel-файл</button>
+<input id="xfile" type="file" accept=".xlsx" class="hide">
+<button class="mi" id="tkn">Сменить токен GitHub</button>
+<button class="mi" id="pull-cloud">Обновить из облака</button>
+<button class="mi danger" id="del-box">Удалить коробку…</button>
+<hr class="mhr">
+<div id="master-actions"></div>
+<button class="mi danger" id="fuck-open">💀 Выебать…</button>
+<div id="secret-menu" class="hide">
+<hr class="mhr">
+<div class="mut" style="margin:0 0 8px;font-size:12px;letter-spacing:.08em">СЕКРЕТНОЕ МЕНЮ</div>
+<button class="mi accent" id="sec-add-master">＋ Добавить мастера</button>
+<button class="mi" id="sec-del-master">Удалить мастера…</button>
+<button class="mi" id="sec-clear-stats">Очистить статистику (респект / выебать)</button>
+<button class="mi danger" id="sec-clear-db">Очистить базу запчастей</button>
+<button class="mi danger" id="sec-wipe">Удалить полностью приложение</button>
+</div>
+<hr class="mhr">
+<button class="mi" id="mt">Звук: вкл</button>
+<button class="mi" id="out">Выйти</button>
+<button class="mi" id="mcl">Закрыть</button>
+</div></dialog>
+<dialog id="fdlg"><b>Выебать</b>
+<p class="mut" style="margin:8px 0 12px">За что наказываем?</p>
+<button class="mi danger" id="fuck-mess">За бардак</button>
+<button class="mi danger" id="fuck-repair">За косячный ремонт</button>
+<button class="mi" id="fcl">Отмена</button>
+</dialog>
+<dialog id="fwho"><b id="fwho-title">Кого?</b>
+<p class="mut" style="margin:8px 0 12px">Выбери виновного</p>
+<div id="fwho-list"></div>
+<button class="mi" id="fwho-cl">Отмена</button>
+</dialog>
+<dialog id="master-dlg"><b id="master-dlg-title">Мастер</b>
+<label>Имя</label><input id="master-name" maxlength="40" placeholder="Например: Глеб">
+<div class="row" style="margin-top:14px"><button class="pr" id="master-ok">Сохранить</button><button id="master-cl">Отмена</button></div>
+</dialog>
+<dialog id="master-del-dlg"><b>Удалить мастера</b>
+<p class="mut" style="margin:8px 0 12px">Статистика этого мастера тоже будет удалена</p>
+<div id="master-del-list"></div>
+<button class="mi" id="master-del-cl">Отмена</button>
+</dialog>
+<dialog id="hdlg"><b>История расхода</b><div id="hl"></div><div class="row" style="margin-top:12px"><button id="hcl">Закрыть</button></div></dialog>
+<dialog id="bdlg"><b id="bt"></b>
+<label>Название коробки (необязательно)</label><input id="bn" maxlength="60" placeholder="Например: Дисплей переклейка">
+<div id="chips" class="row" style="margin-top:10px"></div>
+<div class="row" style="margin-top:14px"><button class="pr" id="bok"></button><button id="bcl">Отмена</button></div>
+</dialog>
+
+<dialog id="box-del-dlg"><b>Удалить коробку</b>
+<p class="mut" style="margin:8px 0 12px">Запчасти из коробки тоже будут удалены</p>
+<div id="box-del-list"></div>
+<button class="mi" id="box-del-cl">Отмена</button>
+</dialog>
+
+<dialog id="scan-dlg" class="scan-dlg">
+  <b>Сканировать штрих-код</b>
+  <div id="scan-mode" class="scan-mode">
+    <p class="mut" style="margin:10px 0">Как сканируем?</p>
+    <button class="mi pr" id="scan-hw">Использовать сканер</button>
+    <button class="mi pr" id="scan-cam" style="margin-top:8px">Использовать камеру</button>
+    <button class="mi" id="scan-cl" style="margin-top:8px">Закрыть</button>
+  </div>
+  <div id="scan-work" class="hide">
+    <div id="scan-hw-box" class="hide">
+      <p class="mut">Наведите сканер и считайте этикетку</p>
+      <input id="scan-input" placeholder="Жду штрих-код…" autocomplete="off" style="margin:8px 0">
+    </div>
+    <div id="scan-cam-box" class="hide">
+      <video id="scan-video" playsinline muted style="width:100%;max-height:240px;border-radius:12px;background:#000"></video>
+      <p class="mut" id="scan-cam-st" style="margin-top:6px">Запуск камеры…</p>
+    </div>
+    <div id="scan-result" class="scan-result hide"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="mi" id="scan-back">← Способ</button>
+      <button class="mi" id="scan-close2">Закрыть</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="hide"></div>
+
+<div id="plab" class="hide">
+<div class="lab"><div id="lt"></div><b id="ln"></b><svg id="bc"></svg></div>
+<div class="row np"><button class="pr" onclick="print()">Печать</button><button id="lc">Закрыть</button></div>
+</div>
+
+<script>
+const REPO='GamoreOne/Bithlam',FILE='parts.enc',ITER=600000,FIELDS=['box','name','cat','models','qty','note'],IDB_NAME='datrox_parts',IDB_STORE='cache';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=new TextEncoder(),dec=new TextDecoder();
+const START=['Дисплей переклейка'];
+const norm=d=>(d.parts=d.parts||[],d.boxes=d.boxes||[],d.names=d.names||{},d.log=d.log||[],d.masters=d.masters||null,d.stats=d.stats||{},d);
+let key,salt,sha=null,db={parts:[],boxes:[],names:{}},saving=Promise.resolve(),cur,bedit=null,online=navigator.onLine,dirty=false;
+const err=t=>{$('#err').textContent=t};
+const setSt=(t,e)=>{const s=$('#st');s.textContent=t;s.style.color=e?'var(--ac)':'';s.dataset.e=e?'1':'';if(e)snd('err');else if(t==='Сохранено'||t.includes('Синхронизировано'))snd('glass')};
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=t=>Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0));
+
+/* ===== IndexedDB: локальный зашифрованный кэш для офлайна ===== */
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open(IDB_NAME,1);
+    r.onupgradeneeded=()=>r.result.createObjectStore(IDB_STORE);
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+}
+async function idbGet(k){
+  try{const db=await idbOpen();return await new Promise((res,rej)=>{const t=db.transaction(IDB_STORE,'readonly');const q=t.objectStore(IDB_STORE).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+  catch{return null}
+}
+async function idbSet(k,v){
+  try{const db=await idbOpen();return await new Promise((res,rej)=>{const t=db.transaction(IDB_STORE,'readwrite');t.objectStore(IDB_STORE).put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+  catch(e){console.warn('idb',e)}
+}
+async function sealObj(obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj))));
+  const out=new Uint8Array(28+ct.length);out.set(salt,0);out.set(iv,16);out.set(ct,28);return out;
+}
+async function saveLocal(){
+  try{
+    const sealed=await seal();
+    await idbSet('blob',sealed);
+    await idbSet('sha',sha||'');
+    await idbSet('dirty',dirty?1:0);
+    await idbSet('ts',Date.now());
+    // base тоже только в зашифрованном виде (не plaintext JSON)
+    if(baseDb&&key&&salt) await idbSet('base',await sealObj(baseDb));
+    else await idbSet('base',null);
+  }catch(e){console.warn('saveLocal',e)}
+}
+async function loadLocal(){
+  const blob=await idbGet('blob');
+  if(!blob)return null;
+  sha=(await idbGet('sha'))||null;
+  dirty=!!(await idbGet('dirty'));
+  return blob instanceof ArrayBuffer?new Uint8Array(blob):blob;
+}
+
+/* AES-256-GCM */
+async function derive(pw,s){
+  const m=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:ITER,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function seal(){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(db))));
+  const out=new Uint8Array(28+ct.length);out.set(salt,0);out.set(iv,16);out.set(ct,28);return out;
+}
+async function unseal(b){
+  return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28))));
+}
+
+/* GitHub API */
+const api=(p,o={})=>fetch(`https://api.github.com/repos/${REPO}/${p}`,{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json',...(db.token&&{Authorization:'Bearer '+db.token})}});
+async function pull(){
+  const r=await api(`contents/${FILE}?t=${Date.now()}`);
+  if(r.status===404)return null;
+  if(r.status===403||r.status===429)throw Error('GitHub временно ограничил запросы, подождите несколько минут');
+  if(!r.ok)throw Error('GitHub: '+r.status);
+  const j=await r.json();sha=j.sha;let c=j.content;
+  if(!c)c=(await (await api(`git/blobs/${j.sha}`)).json()).content;
+  return unb64(c);
+}
+async function push(){
+  const sealed=await seal();
+  const body={message:'Обновление базы '+new Date().toISOString(),content:b64(sealed)};
+  if(sha)body.sha=sha;
+  const r=await api(`contents/${FILE}`,{method:'PUT',body:JSON.stringify(body)});
+  if(r.status===409||r.status===422)return false;
+  if(r.status===401||r.status===403)throw Error('токен недействителен или без прав, нажмите «Токен»');
+  if(r.status===404)throw Error('репозиторий не найден или у токена нет доступа');
+  if(!r.ok)throw Error('GitHub: '+r.status);
+  sha=(await r.json()).content.sha;
+  dirty=false;
+  await idbSet('blob',sealed);await idbSet('sha',sha);await idbSet('dirty',0);
+  return true;
+}
+
+function netOk(){return navigator.onLine}
+function statusLine(){
+  if(!netOk())return dirty?'Офлайн · есть локальные изменения':'Офлайн · локальная копия';
+  return dirty?'Онлайн · ждёт синхронизации':'Онлайн';
+}
+
+
+
+/* Единый реестр + трёхстороннее слияние (base / remote / local) */
+let syncTimer=null, lastRemoteSha=null, applyingRemote=false, baseDb=null;
+
+function cloneDb(d){
+  return JSON.parse(JSON.stringify(d));
+}
+function markSynced(){
+  baseDb=cloneDb(db);
+  lastRemoteSha=sha;
+  dirty=false;
+}
+function mapById(arr){
+  const m={};
+  (arr||[]).forEach(x=>{if(x&&x.id!=null)m[x.id]=x});
+  return m;
+}
+function changedPart(a,b){
+  if(!a||!b)return true;
+  return a.box!==b.box||a.name!==b.name||a.cat!==b.cat||a.models!==b.models||a.qty!==b.qty||a.note!==b.note;
+}
+/** Трёхстороннее слияние: base=последняя успешная синхронизация, remote=облако, local=это устройство */
+function mergeDbs(base, remote, local){
+  base=norm(base?cloneDb(base):{parts:[],boxes:[],names:{},log:[],masters:[],stats:{}});
+  remote=norm(cloneDb(remote));
+  local=norm(cloneDb(local));
+
+  const out=norm({parts:[],boxes:[],names:{},log:[],masters:[],stats:{},token:remote.token||local.token||base.token});
+
+  // --- boxes: объединение ---
+  const boxSet=new Set([...(base.boxes||[]),...(remote.boxes||[]),...(local.boxes||[])].map(Number));
+  // удалённые локально: были в base, нет в local
+  const localRemovedBoxes=new Set((base.boxes||[]).filter(b=>!(local.boxes||[]).map(Number).includes(Number(b))).map(Number));
+  const remoteRemovedBoxes=new Set((base.boxes||[]).filter(b=>!(remote.boxes||[]).map(Number).includes(Number(b))).map(Number));
+  out.boxes=[...boxSet].filter(b=>!(localRemovedBoxes.has(b)&&!remote.boxes.map(Number).includes(b))&&!(remoteRemovedBoxes.has(b)&&!local.boxes.map(Number).includes(b))).filter(b=>!localRemovedBoxes.has(b)||remote.boxes.map(Number).includes(Number(b))).filter(b=>{
+    // если удалили на одном устройстве — уважаем удаление, если на другом не пересоздали с данными
+    if(localRemovedBoxes.has(Number(b))&&remoteRemovedBoxes.has(Number(b)))return false;
+    if(localRemovedBoxes.has(Number(b))&&!(remote.parts||[]).some(p=>Number(p.box)===Number(b)))return false;
+    if(remoteRemovedBoxes.has(Number(b))&&!(local.parts||[]).some(p=>Number(p.box)===Number(b)))return false;
+    return true;
+  });
+  // simplify boxes: union minus (deleted on either side from base)
+  out.boxes=[...new Set([...(remote.boxes||[]),...(local.boxes||[])].map(Number))]
+    .filter(b=>{
+      const was= (base.boxes||[]).map(Number).includes(Number(b));
+      const inR=(remote.boxes||[]).map(Number).includes(Number(b));
+      const inL=(local.boxes||[]).map(Number).includes(Number(b));
+      if(was&&!inL&&!inR)return false;
+      if(was&&!inL&&inR){
+        // локально удалили — если remote только старое без новых частей с тех пор, удаляем
+        return false; // уважаем локальное удаление коробки
+      }
+      if(was&&!inR&&inL)return false; // удалили на другом устройстве
+      return inR||inL;
+    })
+    .sort((a,b)=>a-b);
+
+  // --- names ---
+  out.names={};
+  const allBoxKeys=new Set([...Object.keys(base.names||{}),...Object.keys(remote.names||{}),...Object.keys(local.names||{}),...out.boxes.map(String)]);
+  for(const k of allBoxKeys){
+    const b=base.names?.[k], r=remote.names?.[k], l=local.names?.[k];
+    if(l!==undefined&&l!==b) out.names[k]=l;
+    else if(r!==undefined&&r!==b) out.names[k]=r;
+    else if(l!==undefined) out.names[k]=l;
+    else if(r!==undefined) out.names[k]=r;
+    else if(b!==undefined) out.names[k]=b;
+    if(out.names[k]==='') delete out.names[k];
+  }
+
+  // --- parts by id, qty через дельты ---
+  const bp=mapById(base.parts), rp=mapById(remote.parts), lp=mapById(local.parts);
+  const ids=new Set([...Object.keys(bp),...Object.keys(rp),...Object.keys(lp)]);
+  out.parts=[];
+  for(const id of ids){
+    const b=bp[id], r=rp[id], l=lp[id];
+    // удаление: было в base, нет в local или remote
+    if(b&&!l&&!r)continue;
+    if(b&&!l&&r)continue; // удалили локально
+    if(b&&!r&&l)continue; // удалили на другом
+    if(b&&!l&&r){/* already */}
+    if(!b&&r&&!l){out.parts.push(cloneDb(r));continue}
+    if(!b&&l&&!r){out.parts.push(cloneDb(l));continue}
+    if(!b&&l&&r){
+      // оба добавили с одним id маловероятно; берём новее по updatedAt
+      const lt=l.updatedAt||0, rt=r.updatedAt||0;
+      out.parts.push(cloneDb(lt>=rt?l:r));
+      continue;
+    }
+    // есть base и обе стороны (или одна = base)
+    if(b&&l&&r){
+      const m=cloneDb(r);
+      // текстовые поля: кто изменил относительно base
+      for(const f of ['name','cat','models','note','box']){
+        if(l[f]!==b[f]&&r[f]===b[f]) m[f]=l[f];
+        else if(r[f]!==b[f]&&l[f]===b[f]) m[f]=r[f];
+        else if(l[f]!==b[f]&&r[f]!==b[f]) m[f]=(l.updatedAt||0)>=(r.updatedAt||0)?l[f]:r[f];
+      }
+      // количество: базовая + дельты обеих сторон
+      const dqL=(Number(l.qty)||0)-(Number(b.qty)||0);
+      const dqR=(Number(r.qty)||0)-(Number(b.qty)||0);
+      m.qty=Math.max(0,(Number(b.qty)||0)+dqL+dqR);
+      m.updatedAt=Math.max(l.updatedAt||0,r.updatedAt||0,b.updatedAt||0);
+      // не восстанавливаем удалённые на одной стороне — уже обработали
+      out.parts.push(m);
+      continue;
+    }
+    if(b&&l&&!r)continue;
+    if(b&&r&&!l)continue;
+    if(l)out.parts.push(cloneDb(l));
+    else if(r)out.parts.push(cloneDb(r));
+  }
+  // части только из коробок которые живы
+  const boxOk=new Set(out.boxes.map(Number));
+  out.parts=out.parts.filter(p=>boxOk.has(Number(p.box)));
+
+  // --- log: объединение по id ---
+  const logs={};
+  for(const e of [...(base.log||[]),...(remote.log||[]),...(local.log||[])]){
+    if(e&&e.id) logs[e.id]=e;
+  }
+  out.log=Object.values(logs).sort((a,b)=>(a.t||0)-(b.t||0));
+
+  // --- masters: union by id ---
+  const ms={};
+  for(const x of [...(base.masters||[]),...(remote.masters||[]),...(local.masters||[])]){
+    if(x&&x.id) ms[x.id]=x;
+  }
+  // удаления мастеров
+  const baseM=new Set((base.masters||[]).map(x=>x.id));
+  const locM=new Set((local.masters||[]).map(x=>x.id));
+  const remM=new Set((remote.masters||[]).map(x=>x.id));
+  for(const id of baseM){
+    if(!locM.has(id)||!remM.has(id)){
+      // удалён на одной стороне
+      if(!locM.has(id)&&remM.has(id)&&baseM.has(id)) delete ms[id];
+      if(!remM.has(id)&&locM.has(id)&&baseM.has(id)) delete ms[id];
+      if(!locM.has(id)&&!remM.has(id)) delete ms[id];
+    }
+  }
+  out.masters=Object.values(ms);
+
+  // --- stats: base + дельты ---
+  const bS=base.stats||{}, rS=remote.stats||{}, lS=local.stats||{};
+  out.stats={respect:{},fuckMess:{},fuckRepair:{}};
+  for(const bucket of ['respect','fuckMess','fuckRepair']){
+    const keys=new Set([
+      ...Object.keys(bS[bucket]||{}),
+      ...Object.keys(rS[bucket]||{}),
+      ...Object.keys(lS[bucket]||{}),
+      ...out.masters.map(x=>x.id)
+    ]);
+    out.stats[bucket]={};
+    for(const k of keys){
+      const bv=(bS[bucket]&&bS[bucket][k])|0;
+      const rv=(rS[bucket]&&rS[bucket][k])|0;
+      const lv=(lS[bucket]&&lS[bucket][k])|0;
+      out.stats[bucket][k]=Math.max(0,bv+(rv-bv)+(lv-bv));
+    }
+  }
+
+  return norm(out);
+}
+
+function stampPart(p){
+  if(p&&typeof p==='object')p.updatedAt=Date.now();
+  return p;
+}
+
+
+/** Применить локальную функцию к db с пометкой времени на затронутых parts */
+function mutate(fn){
+  const before=mapById(db.parts);
+  fn(db);
+  // проставить updatedAt изменённым/новым
+  const after=mapById(db.parts);
+  for(const id of new Set([...Object.keys(before),...Object.keys(after)])){
+    if(!after[id])continue;
+    if(!before[id]||changedPart(before[id],after[id])) stampPart(after[id]);
+  }
+  db=norm(db);
+  render();
+  dirty=true;
+  saving=saving.then(async()=>{
+    setSt(netOk()?'Сверка с реестром…':'Сохраняю локально…');
+    await saveLocal();
+    if(!netOk()){setSt('Офлайн · локально (сойдётся при сети)');return}
+    try{
+      for(let i=0;i<8;i++){
+        const localSnap=cloneDb(db);
+        let remote=null;
+        try{remote=await pull()}catch(e){/* push с тем что есть */}
+        if(remote){
+          const remoteDb=norm(await unseal(remote));
+          const base=baseDb||remoteDb;
+          db=mergeDbs(base, remoteDb, localSnap);
+          db.token=db.token||localSnap.token||remoteDb.token;
+        }
+        if(await push()){
+          markSynced();
+          await saveLocal();
+          setSt('Сохранено · общий реестр');
+          render();
+          return;
+        }
+      }
+      throw Error('конфликт версий');
+    }catch(e){
+      dirty=true;await saveLocal();
+      setSt('Локально есть. Реестр: '+e.message+'. Нажмите статус',1);
+    }
+  });
+  return saving;
+}
+$('#st').onclick=()=>{if($('#st').dataset.e||dirty)syncNow()};
+$('#tkn').onclick=()=>{const t=(prompt('Новый токен GitHub')||'').trim();if(t)mutate(d=>{d.token=t})};
+$('#pull-cloud').onclick=async()=>{$('#mdlg').close();await syncNow(true)};
+
+async function pullRemoteIntoDb(){
+  const remote=await pull();
+  if(!remote)return false;
+  const remoteDb=norm(await unseal(remote));
+  const localSnap=cloneDb(db);
+  const base=baseDb||remoteDb;
+  if(dirty&&baseDb){
+    db=mergeDbs(base, remoteDb, localSnap);
+  }else{
+    const tk=localSnap.token;
+    db=remoteDb; db.token=db.token||tk;
+    markSynced();
+  }
+  db.token=db.token||localSnap.token||remoteDb.token;
+  await saveLocal();
+  return true;
+}
+
+async function pollRemote(){
+  if(!key||!netOk()||applyingRemote)return;
+  try{await saving}catch{}
+  if(dirty)return; // грязные данные уйдут через mutate/syncNow со слиянием
+  try{
+    applyingRemote=true;
+    const prevSha=lastRemoteSha||sha;
+    const remote=await pull();
+    if(!remote)return;
+    if(prevSha&&sha===prevSha)return;
+    const remoteDb=norm(await unseal(remote));
+    const tk=db.token;
+    if(baseDb){
+      db=mergeDbs(baseDb, remoteDb, db);
+    }else{
+      db=remoteDb;
+    }
+    db.token=db.token||tk;
+    markSynced();
+    await saveLocal();
+    render();
+    setSt('Сверено с другим устройством');
+  }catch(e){
+  }finally{applyingRemote=false}
+}
+function startSyncLoop(){
+  stopSyncLoop();
+  if(!baseDb) baseDb=cloneDb(db);
+  syncTimer=setInterval(()=>{pollRemote()},12000);
+  pollRemote();
+}
+function stopSyncLoop(){
+  if(syncTimer){clearInterval(syncTimer);syncTimer=null}
+}
+async function syncNow(forcePull){
+  if(!key||!netOk()){note('Нет сети');return}
+  setSt('Сверка с общим реестром…');
+  try{
+    try{await saving}catch{}
+    const localSnap=cloneDb(db);
+    const remote=await pull();
+    if(!remote){
+      if(dirty&&await push()){markSynced();await saveLocal();setSt('Загружено в реестр');render();return}
+      setSt('В облаке нет базы',1);return;
+    }
+    const remoteDb=norm(await unseal(remote));
+    const base=baseDb||cloneDb(remoteDb);
+    db=mergeDbs(base, remoteDb, localSnap);
+    db.token=db.token||localSnap.token||remoteDb.token;
+    dirty=true; // нужно запушить результат слияния если локаль что-то меняла или force
+    const needPush=forcePull||JSON.stringify(localSnap)!==JSON.stringify(db)||JSON.stringify(remoteDb)!==JSON.stringify({...db,token:remoteDb.token});
+    // всегда пушим если после merge отличается от remote
+    const mergedStr=JSON.stringify({...db,token:null});
+    const remoteStr=JSON.stringify({...remoteDb,token:null});
+    if(mergedStr!==remoteStr){
+      for(let i=0;i<8;i++){
+        if(i){
+          const r2=await pull();
+          if(r2){
+            const rd=norm(await unseal(r2));
+            db=mergeDbs(baseDb||base, rd, localSnap);
+            db.token=db.token||localSnap.token||rd.token;
+          }
+        }
+        if(await push()){markSynced();await saveLocal();setSt('Сверено · общий реестр');render();note('База сверена: облако + это устройство');return}
+      }
+      throw Error('конфликт версий');
+    }
+    markSynced();
+    await saveLocal();
+    setSt('Сверено · общий реестр');
+    render();
+    note('Уже актуально');
+  }catch(e){setSt('Сверка не удалась: '+e.message,1);note('Ошибка: '+e.message)}
+}
+window.addEventListener('online',()=>{online=true;if(key){setSt('Сеть появилась — сверка…');syncNow()}});
+window.addEventListener('offline',()=>{online=false;if(key)setSt(statusLine())});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key&&netOk()){if(dirty)syncNow();else pollRemote()}});
+window.addEventListener('focus',()=>{if(key&&netOk()){if(dirty)syncNow();else pollRemote()}});
+
+
+
+/* ===== Сессия ===== */
+function saveSession(pw){
+  try{
+    if($('#remember')&&$('#remember').checked) sessionStorage.setItem('dx_sess',pw);
+    else sessionStorage.removeItem('dx_sess');
+  }catch{}
+}
+function clearSession(){try{sessionStorage.removeItem('dx_sess')}catch{}}
+function getSession(){try{return sessionStorage.getItem('dx_sess')||''}catch{return ''}}
+let loginFails=0, loginLockUntil=0;
+async function gateLogin(){
+  const now=Date.now();
+  if(now<loginLockUntil){
+    const sec=Math.ceil((loginLockUntil-now)/1000);
+    err('Слишком много попыток. Подождите '+sec+' с');
+    return false;
+  }
+  return true;
+}
+function onLoginFail(){
+  loginFails++;
+  if(loginFails>=3){
+    const wait=Math.min(60,5*(loginFails-2)); // 5,10,15... до 60с
+    loginLockUntil=Date.now()+wait*1000;
+    err('Неверный пароль. Пауза '+wait+' с');
+  }
+}
+function onLoginOk(){loginFails=0;loginLockUntil=0}
+
+async function doLogin(pw,setup){
+  db={parts:[],boxes:[],names:{}};err('Проверяю…');
+  try{
+    let b=null, fromLocal=false, remoteTried=false, remoteErr=null;
+    // 1) Онлайн — только облако (не подмешиваем чужой/старый локальный кэш)
+    if(netOk()){
+      remoteTried=true;
+      try{
+        b=await pull();
+      }catch(e){
+        remoteErr=e;
+        b=null;
+      }
+    }
+    // 2) Если облака нет — локальный кэш (офлайн или сбой сети)
+    if(!b){
+      const local=await loadLocal();
+      if(local){
+        // если облако ответило «файла нет» (404 → pull null) — не молча берём локальный как истину при онлайне
+        if(remoteTried && remoteErr==null && b===null && netOk()){
+          // базы в GitHub реально нет
+          b=null; fromLocal=false;
+        }else if(remoteErr){
+          // сеть/API ошибка — можно войти в локальную копию
+          b=local; fromLocal=true;
+        }else if(!netOk()){
+          b=local; fromLocal=true;
+        }
+      }
+    }
+    if(b){
+      salt=b.slice(0,16);key=await derive(pw,salt);
+      try{db=norm(await unseal(b));onLoginOk()}catch{snd('err');onLoginFail();return err(fromLocal?'Неверный пароль (локальная копия)':'Неверный пароль')}
+      // после успешного входа по локалке, но сеть есть — подтянуть облако, НЕ пуша сразу
+      if(fromLocal && netOk()){
+        try{
+          setSt('Сверяю с облаком…');
+          const remote=await pull();
+          if(remote){
+            try{
+              const remoteDb=norm(await unseal(remote));
+              const tk=db.token;
+              db=remoteDb; db.token=db.token||tk;
+              dirty=false;
+            }catch{
+              // облако другим паролем/битое — оставляем локальное, предупреждаем
+              setSt('Облако не открылось этим паролем. Работаете с локальной копией',1);
+            }
+          }
+        }catch(e){/* остаёмся на локальной */}
+      }
+      await saveLocal();
+      if(fromLocal&&!netOk())setSt('Офлайн · локальная копия');
+    }else{
+      if(remoteErr && !setup){
+        // есть сеть, но GitHub не отдал базу — не предлагаем создать новую без явного желания
+        const local=await loadLocal();
+        if(local){
+          salt=local.slice(0,16);key=await derive(pw,salt);
+          try{db=norm(await unseal(local));onLoginOk()}catch{snd('err');onLoginFail();return err('Неверный пароль')}
+          fromLocal=true;
+          setSt('Облако недоступно: '+remoteErr.message+'. Локальная копия',1);
+          await saveLocal();
+        }else{
+          return err('Не удалось загрузить базу: '+remoteErr.message);
+        }
+      }else if(!setup){
+        $('#su').classList.remove('hide');
+        return err(netOk()?'Базы ещё нет. Первичная настройка: повторите пароль и вставьте токен GitHub.':'Нет сети и нет локальной копии. Подключите интернет для первого входа.');
+      }else{
+        if(!netOk())return err('Для создания базы нужен интернет');
+        const tk=$('#tk').value.trim();
+        if($('#pw2').value!==pw)return err('Пароли не совпадают');
+        if(pw.length<12)return err('Пароль слишком короткий: нужно от 12 символов');
+        if(!tk)return err('Вставьте токен GitHub');
+        salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pw,salt);
+        db={parts:[],boxes:[],names:{},token:tk,masters:null,stats:{}};sha=null;
+        if(!await push())throw Error('не удалось создать базу');
+        await saveLocal();
+      }
+    }
+    norm(db);
+    onLoginOk();
+    saveSession(pw);
+    ['#pw','#pw2','#tk'].forEach(s=>$(s).value='');
+    cv.style.opacity=.35;snd('hero');$('#lg').classList.add('hide');$('#app').classList.remove('hide');
+    if(!$('#st').dataset.e) setSt(statusLine());
+    try{
+      const raw=await idbGet('base');
+      if(raw&&dirty&&key){
+        const bytes=raw instanceof ArrayBuffer?new Uint8Array(raw):raw;
+        // старый plaintext JSON игнорируем
+        if(typeof raw==='string'){markSynced()}
+        else{baseDb=norm(await unseal(bytes))}
+      }else markSynced();
+    }catch{markSynced()}
+    startSyncLoop();
+    render();
+  }catch(e){err(e.message)}
+}
+
+
+/* Вход */
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+$('#go').onclick=async()=>{
+  if(!(await gateLogin()))return;
+  const pw=$('#pw').value;if(!pw)return err('Введите пароль');
+  const setup=!$('#su').classList.contains('hide');
+  await doLogin(pw,setup);
+};
+$('#out').onclick=()=>{stopSyncLoop();clearSession();location.reload()};
+
+/* Авто-вход по сессии */
+(async()=>{
+  const spw=getSession();
+  if(spw){
+    $('#pw').value=spw;
+    err('Восстанавливаю сессию…');
+    await doLogin(spw,false);
+  }
+})();
+
+/* Список, поиск, коробки */
+function render(){
+  const w=$('#q').value.toLowerCase().split(/\s+/).filter(Boolean),bx=$('#bx').value.trim().toLowerCase();
+  const list=db.parts.filter(p=>(!bx||String(p.box).toLowerCase()===bx)&&w.every(x=>[p.box,db.names[p.box],p.name,p.cat,p.models,p.note].join(' ').toLowerCase().includes(x)))
+    .sort((a,b)=>String(a.box).localeCompare(String(b.box),'ru',{numeric:true})||a.name.localeCompare(b.name,'ru'));
+  $('#cnt').textContent=list.length+' / '+db.parts.length+' запчастей';
+  const boxes=db.boxes.slice().sort((a,b)=>a-b);
+  $('#bchips').innerHTML=boxes.map(n=>`<button class="bch${String(n)===bx?' on':''}" data-b="${n}">№ ${n}${db.names[n]?' · '+esc(db.names[n]):''}</button>`).join('');
+  $('#pb').classList.toggle('hide',!bx);$('#eb').classList.toggle('hide',!bx);
+  $('#list').innerHTML=list.map((p,i)=>`<div class="card${p.qty<1?' out':''}" data-id="${esc(p.id)}" style="animation-delay:${Math.min(i*30,300)}ms"><div class="box" data-box="${esc(p.box)}">№ ${esc(p.box)}</div><div class="info"><b>${esc(p.name)}</b>${p.cat?' · '+esc(p.cat):''}<div class="mut">${esc(p.models||'')}${p.note?' · '+esc(p.note):''}${db.names[p.box]?' · '+esc(db.names[p.box]):''}</div></div><div class="side"><div class="qty">${p.qty>0?esc(p.qty)+' шт':'<span class="tag">Закончилось</span>'}</div><button class="use pr" data-use="${esc(p.id)}"${p.qty>0?'':' disabled'}>Использовать</button></div></div>`).join('')
+    ||(db.boxes.length?'<p class="mut">Ничего не найдено. Измените запрос или нажмите «Добавить запчасть».</p>':'<div class="steps"><b>Начните с трёх шагов</b><ol><li>Нажмите «Создать коробку»</li><li>Распечатайте этикетку и наклейте её на коробку</li><li>Нажмите «Добавить запчасть» и выберите коробку</li></ol></div>');
+}
+$('#q').oninput=async()=>{
+  const v=($('#q').value||'').trim();
+  if(v.length>=6 && await checkSecret(v)){setSecret(true);$('#q').value='';}
+  render();
+};$('#bx').oninput=render;
+$('#q').onkeydown=e=>{
+  if(e.key!=='Enter')return;
+  const v=$('#q').value.trim();
+  const p=typeof parseBoxCode==='function'?parseBoxCode(v):null;
+  if(p&&db.boxes.includes(p.n)){$('#bx').value=String(p.n);$('#q').value='';render()}
+  else if(/^\d+$/.test(v)&&db.boxes.includes(Number(v))){$('#bx').value=v;$('#q').value='';render()}
+};
+$('#list').onclick=e=>{
+  const u=e.target.closest('.use');if(u)return use(u.dataset.use);
+  const b=e.target.closest('.box');
+  if(b){$('#bx').value=b.dataset.box;return render()}
+  const c=e.target.closest('.card');
+  if(c)openEd(db.parts.find(p=>p.id===c.dataset.id));
+};
+
+/* Этикетка */
+function boxCode(n){
+  const nm=String(db.names[n]||'');
+  // DX1:номер:имя_в_base64url (UTF-8) — только ASCII для Code 128 B
+  let b64='';
+  try{b64=btoa(unescape(encodeURIComponent(nm))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch{b64=''}
+  return 'DX1:'+n+':'+b64;
+}
+function parseBoxCode(s){
+  s=String(s||'').trim();
+  if(!s)return null;
+  if(/^\d+$/.test(s)) return {n:Number(s),name:null}; // старые этикетки
+  const m=s.match(/^DX1:(\d+):([A-Za-z0-9_-]*)$/);
+  if(!m)return null;
+  let name='';
+  try{
+    let b=m[2].replace(/-/g,'+').replace(/_/g,'/');
+    while(b.length%4)b+='=';
+    name=decodeURIComponent(escape(atob(b)));
+  }catch{name=''}
+  return {n:Number(m[1]),name};
+}
+function label(n){
+  $('#ln').textContent='№ '+n;const nm=db.names[n]||'',t=$('#lt');t.textContent=nm;t.style.display=nm?'':'none';
+  const payload=boxCode(n);
+  const bc=bars(payload);$('#bc').setAttribute('viewBox',`-10 0 ${bc.w+20} 1`);$('#bc').innerHTML=`<path d="${bc.d}"/>`;
+  $('#bc').setAttribute('preserveAspectRatio','none');
+  $('#plab').classList.remove('hide');
+  let fs=5;t.style.fontSize=fs+'mm';while(t.scrollHeight>t.clientHeight+1&&fs>2.5){fs-=.25;t.style.fontSize=fs+'mm'}
+}
+$('#lc').onclick=()=>$('#plab').classList.add('hide');
+$('#pb').onclick=()=>label(Number($('#bx').value));
+function quick(){
+  const c={};Object.values(db.names).forEach(v=>{if(v)c[v]=(c[v]||0)+1});
+  START.forEach(x=>{if(!Object.keys(c).some(k=>k.toLowerCase()===x.toLowerCase()))c[x]=0});
+  return Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ru')).map(e=>e[0]);
+}
+function boxDlg(n){
+  bedit=n;$('#bt').textContent=n==null?'Новая коробка':'Коробка № '+n;
+  $('#bn').value=n==null?'':db.names[n]||'';
+  $('#chips').innerHTML=quick().map(v=>`<button class="chip" data-v="${esc(v)}">${esc(v)}</button>`).join('');
+  $('#bok').textContent=n==null?'Создать и напечатать':'Сохранить и напечатать';$('#bdlg').showModal();
+}
+$('#nb').onclick=()=>boxDlg(null);
+$('#eb').onclick=()=>boxDlg(Number($('#bx').value));
+$('#chips').onclick=e=>{const c=e.target.closest('.chip');if(c)$('#bn').value=c.dataset.v};
+$('#bcl').onclick=()=>$('#bdlg').close();
+$('#bn').onkeydown=e=>{if(e.key==='Enter')$('#bok').click()};
+$('#bok').onclick=()=>{
+  const ed=bedit,name=$('#bn').value.trim();let n=ed;$('#bdlg').close();
+  mutate(d=>{if(ed==null){n=Math.max(0,...d.boxes)+1;d.boxes.push(n)}if(name)d.names[n]=name;else delete d.names[n]}).then(()=>{if(!$('#st').dataset.e)label(n)});
+};
+
+/* Запчасти */
+function openEd(p){
+  if(!db.boxes.length)return alert('Сначала создайте коробку');
+  cur=p||{id:crypto.randomUUID(),box:$('#bx').value.trim()};
+  $('#dt').textContent=p?'Правка запчасти':'Новая запчасть';
+  $('#f_box').innerHTML=db.boxes.slice().sort((a,b)=>a-b).map(n=>`<option value="${n}">${n}${db.names[n]?' — '+esc(db.names[n]):''}</option>`).join('');
+  FIELDS.forEach(k=>$('#f_'+k).value=cur[k]??(k==='qty'?1:''));
+  if(!$('#f_box').value)$('#f_box').selectedIndex=0;
+  $('#del').classList.toggle('hide',!p);$('#dlg').showModal();if(!p)$('#f_name').focus();
+}
+$('#add').onclick=()=>openEd();
+$('#cl').onclick=()=>$('#dlg').close();
+$('#sv').onclick=()=>{
+  const p={id:cur.id};FIELDS.forEach(k=>p[k]=$('#f_'+k).value.trim());
+  if(!p.box||!p.name)return alert('Укажите коробку и название');
+  p.qty=Number(p.qty)||0;$('#dlg').close();
+  mutate(d=>{const i=d.parts.findIndex(x=>x.id===p.id);if(i<0)d.parts.push(p);else d.parts[i]=p});
+};
+$('#del').onclick=()=>{
+  if(!confirm('Удалить запчасть?'))return;
+  const id=cur.id;$('#dlg').close();mutate(d=>{d.parts=d.parts.filter(x=>x.id!==id)});
+};
+
+/* ===== Canvas: простая чёрно-красная анимация ===== */
+const cv=$('#cv'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,raf,dots=[],lines=[];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const TAU=Math.PI*2;
+
+function sz(){
+  W=cv.width=innerWidth;H=cv.height=innerHeight;
+  const n=Math.max(18,Math.min(40,(W*H/28000)|0));
+  dots=Array.from({length:n},()=>({
+    x:rnd(0,W),y:rnd(0,H),
+    r:rnd(1,2.4),
+    vx:rnd(-0.25,0.25),vy:rnd(-0.2,0.2),
+    a:rnd(0.15,0.55),
+    pulse:rnd(0,TAU)
+  }));
+  // несколько горизонтальных «линий связи»
+  lines=Array.from({length:6},()=>({
+    y:rnd(H*0.15,H*0.85),
+    x:rnd(0,W),
+    len:rnd(80,220),
+    sp:rnd(0.3,0.9),
+    a:rnd(0.06,0.14)
+  }));
+}
+
+function draw(now){
+  cx.clearRect(0,0,W,H);
+  const t=now*0.001;
+
+  // тонкая сетка
+  cx.strokeStyle='rgba(229,72,77,0.03)';
+  cx.lineWidth=1;
+  for(let x=0;x<W;x+=56){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+  for(let y=0;y<H;y+=56){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+
+  // линии
+  for(const L of lines){
+    if(!still){L.x+=L.sp;if(L.x-L.len>W)L.x=-L.len}
+    cx.strokeStyle=`rgba(229,72,77,${L.a})`;
+    cx.lineWidth=1.2;
+    cx.beginPath();cx.moveTo(L.x-L.len,L.y);cx.lineTo(L.x,L.y);cx.stroke();
+    // точка на конце
+    cx.fillStyle=`rgba(255,120,130,${L.a*2})`;
+    cx.beginPath();cx.arc(L.x,L.y,1.8,0,TAU);cx.fill();
+  }
+
+  // частицы
+  for(const d of dots){
+    if(!still){
+      d.x+=d.vx;d.y+=d.vy;d.pulse+=0.03;
+      if(d.x<0)d.x=W;if(d.x>W)d.x=0;
+      if(d.y<0)d.y=H;if(d.y>H)d.y=0;
+    }
+    const a=d.a*(0.65+0.35*Math.sin(d.pulse));
+    const g=cx.createRadialGradient(d.x,d.y,0,d.x,d.y,d.r*4);
+    g.addColorStop(0,`rgba(255,90,95,${a})`);
+    g.addColorStop(1,'rgba(229,72,77,0)');
+    cx.fillStyle=g;
+    cx.beginPath();cx.arc(d.x,d.y,d.r*4,0,TAU);cx.fill();
+    cx.fillStyle=`rgba(255,180,185,${a})`;
+    cx.beginPath();cx.arc(d.x,d.y,d.r,0,TAU);cx.fill();
+  }
+
+  if(!still) raf=requestAnimationFrame(draw);
+}
+addEventListener('resize',()=>{sz();if(still)draw(performance.now())});
+sz();draw(performance.now());
+
+
+/* Использовать запчасть */
+let toastT;
+function use(id){
+  const p0=db.parts.find(x=>x.id===id);if(!p0||p0.qty<1)return;
+  const eid=crypto.randomUUID();snd('pop');
+  mutate(d=>{
+    const p=d.parts.find(x=>x.id===id);
+    if(!p||p.qty<1||d.log.some(l=>l.id===eid))return;
+    p.qty--;d.log.push({id:eid,t:Date.now(),pid:id,name:p.name,box:p.box,left:p.qty});
+  });
+  const t=$('#toast');t.innerHTML=`Списано: ${esc(p0.name)} <button class="pr" data-undo="${eid}">Отменить</button>`;
+  t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),7000);
+}
+$('#toast').onclick=e=>{
+  const id=e.target.dataset.undo;if(!id)return;snd('undo');$('#toast').classList.add('hide');
+  mutate(d=>{
+    const i=d.log.findIndex(l=>l.id===id);if(i<0)return;
+    const p=d.parts.find(x=>x.id===d.log[i].pid);if(p)p.qty++;d.log.splice(i,1);
+  });
+};
+
+/* История */
+const fmt=t=>new Date(t).toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+$('#hs').onclick=()=>{
+  const w=$('#q').value.toLowerCase().split(/\s+/).filter(Boolean),bx=$('#bx').value.trim();
+  const l=db.log.filter(x=>(!bx||String(x.box)===bx)&&w.every(k=>[x.name,x.box,db.names[x.box]].join(' ').toLowerCase().includes(k))).slice().reverse().slice(0,300);
+  $('#hl').innerHTML=l.map(x=>`<div class="hrow"><span><b>${esc(x.name)}</b><div class="mut">Коробка № ${esc(x.box)}${db.names[x.box]?' · '+esc(db.names[x.box]):''}</div></span><span class="mut" style="text-align:right">${fmt(x.t)}<br>осталось ${esc(x.left)}</span></div>`).join('')
+    ||'<p class="mut">Списаний пока нет.</p>';
+  $('#hdlg').showModal();
+};
+$('#hcl').onclick=()=>$('#hdlg').close();
+
+/* Звуки */
+let AC,mute=false;try{mute=localStorage.getItem('mute')==='1'}catch{}
+const unlock=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch{}};
+addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
+function tone(f,t0,d,v,type,f2){
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);
+}
+const SND={
+  click:()=>tone(1800,0,.05,.05,'triangle',1200),
+  pop:()=>tone(520,0,.12,.14,'sine',880),
+  undo:()=>tone(880,0,.14,.12,'sine',440),
+  glass:()=>{tone(1568,0,.5,.08);tone(2349,0,.4,.04);tone(1976,.09,.5,.06)},
+  ok:()=>{tone(1318,0,.35,.08);tone(1760,.08,.45,.07)},
+  err:()=>tone(130,0,.35,.2,'triangle',90),
+  hero:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.5,.07))
+};
+function snd(n){if(mute||!AC)return;try{SND[n]()}catch{}}
+const showMute=()=>{$('#mt').textContent='Звук: '+(mute?'выкл':'вкл')};
+$('#mt').onclick=()=>{mute=!mute;try{localStorage.setItem('mute',mute?'1':'0')}catch{}showMute();snd('ok')};showMute();
+document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('.use,[data-undo],#go,#mt'))snd('click')});
+const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){snd('pop');sm.call(this)};
+
+/* Штрих-код Code 128 */
+const C128='212222,222122,222221,121223,121322,131222,122213,122312,132212,221213,221312,231212,112232,122132,122231,113222,123122,123221,223211,221132,221231,213212,223112,312131,311222,321122,321221,312212,322112,322211,212123,212321,232121,111323,131123,131321,112313,132113,132311,211313,231113,231311,112133,112331,132131,113123,113321,133121,313121,211331,231131,213113,213311,213131,311123,311321,331121,312113,312311,332111,314111,221411,431111,111224,111422,121124,121421,141122,141221,112214,112412,122114,122411,142112,142211,241211,221114,413111,241112,134111,111242,121142,121241,114212,124112,124211,411212,421112,421211,212141,214121,412121,111143,111341,131141,114113,114311,411113,411311,113141,114131,311141,411131,211412,211214,211232,2331112'.split(',');
+function bars(txt){
+  const v=[104,...[...txt].map(c=>c.charCodeAt(0)-32)];
+  v.push(v.reduce((a,x,i)=>a+(i?x*i:x),0)%103,106);
+  let x=0,d='';
+  v.forEach(c=>{const p=C128[c];for(let i=0;i<p.length;i++){const w=+p[i];if(i%2===0)d+=`M${x} 0h${w}v1h-${w}z`;x+=w}});
+  return{d,w:x};
+}
+
+/* Excel (.xlsx) без библиотек: zip без сжатия + XML */
+const CT=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+const crc32=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return ~c>>>0};
+const u16=n=>{const b=new Uint8Array(2);new DataView(b.buffer).setUint16(0,n,true);return b};
+const u32=n=>{const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n,true);return b};
+const cat=(...a)=>{let n=0;a.forEach(x=>n+=x.length);const o=new Uint8Array(n);let p=0;a.forEach(x=>{o.set(x,p);p+=x.length});return o};
+const str=s=>new TextEncoder().encode(s);
+function zip(files){
+  const local=[],central=[],letOff=[];
+  let offset=0;
+  for(const [name,data] of files){
+    const n=str(name),crc=crc32(data),sz=data.length;
+    const lh=cat(u32(0x04034b50),u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(sz),u32(sz),u16(n.length),u16(0),n,data);
+    local.push(lh);letOff.push(offset);offset+=lh.length;
+    central.push(cat(u32(0x02014b50),u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(sz),u32(sz),u16(n.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(letOff[letOff.length-1]),n));
+  }
+  const cd=cat(...central),cdOff=offset,eocd=cat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cd.length),u32(cdOff),u16(0));
+  return cat(...local,cd,eocd);
+}
+function sheetXml(rows){
+  let s='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  rows.forEach((r,i)=>{s+=`<row r="${i+1}">`;r.forEach((c,j)=>{const col=String.fromCharCode(65+j)+(i+1);const t=typeof c==='number'?`<c r="${col}"><v>${c}</v></c>`:`<c r="${col}" t="inlineStr"><is><t>${esc(String(c??''))}</t></is></c>`;s+=t});s+='</row>'});
+  return s+'</sheetData></worksheet>';
+}
+function xlsx(sh){
+  const files=[['[Content_Types].xml',str(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sh.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`)],
+    ['_rels/.rels',str(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`)],
+    ['xl/workbook.xml',str(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sh.map((s,i)=>`<sheet name="${esc(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`)],
+    ['xl/_rels/workbook.xml.rels',str(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sh.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}</Relationships>`)],
+  ];
+  sh.forEach((s,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,str(sheetXml(s[1]))]));
+  return zip(files);
+}
+function save(data,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2e3);
+}
+function note(t){const el=$('#toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hide'),4500)}
+function doExcel(){
+  const P=[['Коробка','Название коробки','Название','Категория','Модели','Кол-во','Заметка']].concat(db.parts.map(p=>[p.box,db.names[p.box]||'',p.name,p.cat||'',p.models||'',p.qty,p.note||'']));
+  const Hs=[['Дата','Запчасть','Коробка','Остаток']].concat(db.log.slice().reverse().map(l=>[new Date(l.t).toLocaleString('ru'),l.name,l.box,l.left]));
+  save(xlsx([['Запчасти',P],['История',Hs]]),'zapchasti_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  note('Файл Excel готов. Если он не скачался, откройте сайт в Safari или Chrome, а не во встроенном браузере.');
+}
+$('#xl').onclick=doExcel;
+$('#xlmain').onclick=doExcel;
+
+/* Импорт Excel */
+async function unzipXlsx(buf){
+  const v=new DataView(buf),files={};let eocd=-1;
+  for(let i=buf.byteLength-22;i>=0;i--)if(v.getUint32(i,true)===0x06054b50){eocd=i;break}
+  if(eocd<0)throw Error('Файл не похож на Excel .xlsx');
+  const nFiles=v.getUint16(eocd+10,true),cdOff=v.getUint32(eocd+16,true);
+  let off=cdOff;
+  for(let i=0;i<nFiles;i++){
+    if(v.getUint32(off,true)!==0x02014b50)throw Error('Повреждена структура Excel');
+    const method=v.getUint16(off+10,true),csize=v.getUint32(off+20,true),usize=v.getUint32(off+24,true),nlen=v.getUint16(off+28,true),xlen=v.getUint16(off+30,true),clen=v.getUint16(off+32,true);
+    const name=dec.decode(new Uint8Array(buf,off+46,nlen)),lo=v.getUint32(off+42,true);
+    const dOff=lo+30+nlen+v.getUint16(lo+28,true);let data=new Uint8Array(buf,dOff,csize),out;
+    if(method===8){if(!('DecompressionStream'in window))throw Error('На этом браузере нет поддержки чтения сжатого Excel. Открой файл в актуальном Safari.');const ds=new DecompressionStream('deflate-raw');out=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer())}
+    else if(method!==0)throw Error('Неизвестный тип сжатия Excel');
+    else out=data;
+    files[name]=out;off+=46+nlen+xlen+clen;
+  }
+  return files;
+}
+function xmlDoc(u){return new DOMParser().parseFromString(dec.decode(u),'application/xml')}
+function readSheet(u,shared){
+  const doc=xmlDoc(u),rows=[];
+  for(const row of doc.getElementsByTagNameNS('*','row')){
+    const cells=[];
+    for(const c of row.getElementsByTagNameNS('*','c')){
+      const t=c.getAttribute('t'),v=c.getElementsByTagNameNS('*','v')[0],is=c.getElementsByTagNameNS('*','t')[0];
+      let val='';
+      if(t==='s'&&v)val=shared[+v.textContent]||'';
+      else if(t==='inlineStr'&&is)val=is.textContent;
+      else if(v)val=v.textContent;
+      cells.push(val);
+    }
+    rows.push(cells);
+  }
+  return rows;
+}
+$('#il').onclick=()=>$('#xfile').click();
+$('#xfile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    note('Читаю Excel локально…');const files=await unzipXlsx(await file.arrayBuffer());
+    const rel=xmlDoc(files['xl/_rels/workbook.xml.rels']).querySelector('[Type$="/worksheet"]');
+    if(!rel)throw Error('Не найден лист с данными');
+    const path='xl/'+rel.getAttribute('Target').replace(/^\//,'').replace(/^xl\//,'');
+    const shared=files['xl/sharedStrings.xml']?[...xmlDoc(files['xl/sharedStrings.xml']).getElementsByTagNameNS('*','si')].map(si=>[...si.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')):[];
+    const rows=readSheet(files[path],shared);if(rows.length<2)throw Error('На листе нет строк с запчастями');
+    const headers=rows[0].map(x=>String(x||'').trim().toLowerCase());const at=(...names)=>headers.findIndex(h=>names.includes(h));
+    const ix={box:at('коробка'),boxname:at('название коробки'),name:at('название'),cat:at('категория'),models:at('модели'),qty:at('кол-во','количество'),note:at('заметка')};
+    if(ix.box<0||ix.name<0)throw Error('Не найдены обязательные столбцы «Коробка» и «Название». Используй Excel-файл, скачанный из Datrox.');
+    const items=rows.slice(1).filter(r=>r[ix.name]&&r[ix.box]).map(r=>({box:Number(r[ix.box])||String(r[ix.box]),boxname:String(r[ix.boxname]||''),name:String(r[ix.name]),cat:String(r[ix.cat]||''),models:String(r[ix.models]||''),qty:Math.max(0,Number(r[ix.qty])||0),note:String(r[ix.note]||'')}));
+    if(!items.length)throw Error('Не найдено ни одной запчасти для импорта');
+    const replace=confirm(`Найдено запчастей: ${items.length}.
+ОК — добавить к текущей базе.
+Отмена — ничего не менять.`);if(!replace)return;
+    await mutate(d=>{for(const x of items){if(!d.boxes.includes(x.box))d.boxes.push(x.box);if(x.boxname)d.names[x.box]=x.boxname;d.parts.push({id:crypto.randomUUID(),box:x.box,name:x.name,cat:x.cat,models:x.models,qty:x.qty,note:x.note})}});
+    note(`Импортировано: ${items.length} запчастей. Файл обработан на устройстве.`);
+  }catch(err){note('Ошибка Excel: '+err.message)}
+};
+
+
+/* Интерфейс: мастера, статистика, секретное меню */
+let secretOn=false;
+// секрет только как SHA-256, не plaintext
+const SECRET_HASH='dbd8ef78c27e0f2f041246ecd0b3538e4bbd0f14904b3a96fc452d2164645ff7';
+async function sha256hex(s){
+  const buf=await crypto.subtle.digest('SHA-256',enc.encode(s));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function checkSecret(v){
+  try{return (await sha256hex((v||'').trim().toLowerCase()))===SECRET_HASH}catch{return false}
+}
+async function confirmMainPassword(msg){
+  const p=prompt(msg||'Введите пароль базы для подтверждения');
+  if(p==null)return false;
+  try{
+    // проверяем расшифровкой локального/текущего blob
+    const blob=await seal(); // seal текущего db тем же key — если key верный, мы уже вошли
+    // дополнительно: пробуем derive+unseal из idb
+    const local=await loadLocal();
+    if(!local)return !!key;
+    const s=local.slice(0,16);
+    const k=await derive(p,s);
+    await crypto.subtle.decrypt({name:'AES-GCM',iv:local.slice(16,28)},k,local.slice(28));
+    return true;
+  }catch{return false}
+}
+
+const DEFAULT_MASTERS=()=>[
+  {id:'gleb',name:'Глеб'},
+  {id:'matvey',name:'Матвей'}
+];
+function masters(){
+  if(!db.masters||!db.masters.length){
+    db.masters=DEFAULT_MASTERS();
+  }
+  return db.masters;
+}
+function ensureStats(){
+  const s=db.stats=db.stats||{};
+  s.respect=s.respect||{};
+  s.fuckMess=s.fuckMess||{};
+  s.fuckRepair=s.fuckRepair||{};
+  // миграция со старых ключей
+  if('respectGleb' in s){s.respect.gleb=(s.respect.gleb|0)+(s.respectGleb|0);delete s.respectGleb}
+  if('respectMatvey' in s){s.respect.matvey=(s.respect.matvey|0)+(s.respectMatvey|0);delete s.respectMatvey}
+  if('fuckMessGleb' in s){s.fuckMess.gleb=(s.fuckMess.gleb|0)+(s.fuckMessGleb|0);delete s.fuckMessGleb}
+  if('fuckMessMatvey' in s){s.fuckMess.matvey=(s.fuckMess.matvey|0)+(s.fuckMessMatvey|0);delete s.fuckMessMatvey}
+  if('fuckRepairGleb' in s){s.fuckRepair.gleb=(s.fuckRepair.gleb|0)+(s.fuckRepairGleb|0);delete s.fuckRepairGleb}
+  if('fuckRepairMatvey' in s){s.fuckRepair.matvey=(s.fuckRepair.matvey|0)+(s.fuckRepairMatvey|0);delete s.fuckRepairMatvey}
+  if(s.fuckMess && typeof s.fuckMess==='number'){s.fuckMess={}}
+  if(s.fuckRepair && typeof s.fuckRepair==='number'){s.fuckRepair={}}
+  for(const m of masters()){
+    s.respect[m.id]=s.respect[m.id]|0;
+    s.fuckMess[m.id]=s.fuckMess[m.id]|0;
+    s.fuckRepair[m.id]=s.fuckRepair[m.id]|0;
+  }
+  return s;
+}
+function dative(name){
+  // грубое «кому» для коротких имён; иначе как есть
+  const map={Глеб:'Глебу',Матвей:'Матвею',Иван:'Ивану',Сергей:'Сергею',Андрей:'Андрею',Дмитрий:'Дмитрию',Алексей:'Алексею',Павел:'Павлу',Михаил:'Михаилу',Николай:'Николаю',Егор:'Егору',Олег:'Олегу',Роман:'Роману',Артём:'Артёму',Артем:'Артему',Кирилл:'Кириллу',Максим:'Максиму',Владимир:'Владимиру',Денис:'Денису',Игорь:'Игорю',Юрий:'Юрию',Виктор:'Виктору',Антон:'Антону',Тимур:'Тимуру',Руслан:'Руслану'};
+  return map[name]||(name.endsWith('й')?name.slice(0,-1)+'ю':name.endsWith('а')?name.slice(0,-1)+'е':name+'у');
+}
+function accusative(name){
+  const map={Глеб:'Глеба',Матвей:'Матвея',Иван:'Ивана',Сергей:'Сергея',Андрей:'Андрея',Дмитрий:'Дмитрия',Алексей:'Алексея',Павел:'Павла',Михаил:'Михаила',Николай:'Николая',Егор:'Егора',Олег:'Олега',Роман:'Романа',Артём:'Артёма',Артем:'Артема',Кирилл:'Кирилла',Максим:'Максима',Владимир:'Владимира',Денис:'Дениса',Игорь:'Игоря',Юрий:'Юрия',Виктор:'Виктора',Антон:'Антона',Тимур:'Тимура',Руслан:'Руслана'};
+  return map[name]||(name.endsWith('й')?name.slice(0,-1)+'я':name.endsWith('а')?name.slice(0,-1)+'у':name+'а');
+}
+function renderScore(){
+  const s=ensureStats();
+  const el=$('#scoreboard');if(!el)return;
+  const ms=masters();
+  let html='';
+  for(const m of ms){
+    html+=`<div class="s-row"><span class="s-ok">Респект <b>${esc(dative(m.name))}</b></span><span class="s-ok">${s.respect[m.id]|0}</span></div>`;
+  }
+  for(const m of ms){
+    const f=(s.fuckMess[m.id]|0)+(s.fuckRepair[m.id]|0);
+    html+=`<div class="s-row"><span class="s-hot">Выебать <b>${esc(accusative(m.name))}</b></span><span class="s-hot">${f}</span></div>`;
+  }
+  html+='<div class="s-row" style="margin-top:6px;opacity:.8"><span>за бардак</span><span class="s-hot">'+ms.map(m=>esc(m.name[0])+' '+(s.fuckMess[m.id]|0)).join(' · ')+'</span></div>';
+  html+='<div class="s-row" style="opacity:.8"><span>за косячный ремонт</span><span class="s-hot">'+ms.map(m=>esc(m.name[0])+' '+(s.fuckRepair[m.id]|0)).join(' · ')+'</span></div>';
+  el.innerHTML=html;
+}
+function renderMasterActions(){
+  const box=$('#master-actions');if(!box)return;
+  box.innerHTML=masters().map(m=>`<button class="mi accent" data-respect="${esc(m.id)}">🔥 Респекнуть ${esc(dative(m.name))}</button>`).join('');
+}
+function bumpStat(bucket,id,toastText){
+  mutate(d=>{
+    d.masters=d.masters&&d.masters.length?d.masters:DEFAULT_MASTERS();
+    d.stats=d.stats||{};
+    d.stats.respect=d.stats.respect||{};
+    d.stats.fuckMess=d.stats.fuckMess||{};
+    d.stats.fuckRepair=d.stats.fuckRepair||{};
+    d.stats[bucket][id]=(d.stats[bucket][id]|0)+1;
+  });
+  note(toastText);
+  renderScore();
+}
+function setSecret(on){
+  secretOn=!!on;
+  const el=$('#secret-menu');
+  if(el) el.classList.toggle('hide',!secretOn);
+  if(secretOn) note('Секретное меню открыто');
+}
+
+function refreshMenu(){
+  ensureStats();
+  renderScore();
+  renderMasterActions();
+  setSecret(secretOn);
+}
+
+$('#mn').onclick=()=>{refreshMenu();$('#mdlg').showModal()};
+$('#mcl').onclick=()=>$('#mdlg').close();
+$('#mdlg').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.id==='fuck-open'||b.id==='del-box'||b.dataset.respect||b.id.startsWith('sec-'))return;
+  if(b.closest('#mdlg'))$('#mdlg').close();
+};
+$('#master-actions').onclick=e=>{
+  const b=e.target.closest('[data-respect]');if(!b)return;
+  const id=b.dataset.respect;
+  const m=masters().find(x=>x.id===id);if(!m)return;
+  bumpStat('respect',id,'Респект '+dative(m.name)+' 🔥');
+  $('#mdlg').close();
+};
+
+let fuckReason=null;
+$('#fuck-open').onclick=()=>{$('#mdlg').close();$('#fdlg').showModal()};
+$('#fcl').onclick=()=>$('#fdlg').close();
+$('#fwho-cl').onclick=()=>{$('#fwho').close();fuckReason=null};
+function openWho(reason,title){
+  fuckReason=reason;
+  $('#fwho-title').textContent=title;
+  const list=$('#fwho-list');
+  list.innerHTML=masters().map(m=>`<button class="mi danger" data-fuck="${esc(m.id)}">${esc(accusative(m.name))}</button>`).join('');
+  $('#fdlg').close();
+  $('#fwho').showModal();
+}
+$('#fuck-mess').onclick=()=>openWho('mess','Выебать за бардак');
+$('#fuck-repair').onclick=()=>openWho('repair','Выебать за косячный ремонт');
+$('#fwho-list').onclick=e=>{
+  const b=e.target.closest('[data-fuck]');if(!b)return;
+  const id=b.dataset.fuck;
+  const m=masters().find(x=>x.id===id);if(!m||!fuckReason)return;
+  const bucket=fuckReason==='mess'?'fuckMess':'fuckRepair';
+  const why=fuckReason==='mess'?'за бардак':'за косячный ремонт';
+  bumpStat(bucket,id,'Выебать '+accusative(m.name)+' '+why+' 💀');
+  $('#fwho').close();fuckReason=null;
+};
+
+/* Секретное меню */
+$('#sec-add-master').onclick=()=>{
+  $('#mdlg').close();
+  $('#master-dlg-title').textContent='Добавить мастера';
+  $('#master-name').value='';
+  $('#master-dlg').showModal();
+  $('#master-name').focus();
+};
+$('#master-cl').onclick=()=>$('#master-dlg').close();
+$('#master-ok').onclick=()=>{
+  const name=($('#master-name').value||'').trim();
+  if(!name)return alert('Введите имя');
+  if(name.length<2)return alert('Слишком короткое имя');
+  const id=name.toLowerCase().replace(/\s+/g,'_').replace(/[^a-zа-яё0-9_]/gi,'')||('m_'+Date.now());
+  if(masters().some(m=>m.id===id||m.name.toLowerCase()===name.toLowerCase()))return alert('Такой мастер уже есть');
+  mutate(d=>{
+    d.masters=masters().slice();
+    d.masters.push({id,name});
+    d.stats=d.stats||{};
+    d.stats.respect=d.stats.respect||{};
+    d.stats.fuckMess=d.stats.fuckMess||{};
+    d.stats.fuckRepair=d.stats.fuckRepair||{};
+    d.stats.respect[id]=0;d.stats.fuckMess[id]=0;d.stats.fuckRepair[id]=0;
+  });
+  $('#master-dlg').close();
+  note('Мастер «'+name+'» добавлен');
+  refreshMenu();
+};
+$('#sec-del-master').onclick=()=>{
+  $('#mdlg').close();
+  const list=$('#master-del-list');
+  list.innerHTML=masters().map(m=>`<button class="mi danger" data-del-master="${esc(m.id)}">Удалить ${esc(m.name)}</button>`).join('')||'<p class="mut">Нет мастеров</p>';
+  $('#master-del-dlg').showModal();
+};
+$('#master-del-cl').onclick=()=>$('#master-del-dlg').close();
+$('#master-del-list').onclick=e=>{
+  const b=e.target.closest('[data-del-master]');if(!b)return;
+  const id=b.dataset.delMaster;
+  const m=masters().find(x=>x.id===id);if(!m)return;
+  if(!confirm('Удалить мастера «'+m.name+'» и его статистику?'))return;
+  mutate(d=>{
+    d.masters=masters().filter(x=>x.id!==id);
+    if(d.stats){
+      if(d.stats.respect) delete d.stats.respect[id];
+      if(d.stats.fuckMess) delete d.stats.fuckMess[id];
+      if(d.stats.fuckRepair) delete d.stats.fuckRepair[id];
+    }
+  });
+  $('#master-del-dlg').close();
+  note('Мастер «'+m.name+'» удалён');
+  refreshMenu();
+};
+$('#sec-clear-stats').onclick=async()=>{
+  if(!confirm('Обнулить всю статистику респектов и выебать?'))return;
+  if(!(await confirmMainPassword('Пароль базы для очистки статистики')))return note('Отменено или неверный пароль');
+  await mutate(d=>{
+    d.stats={respect:{},fuckMess:{},fuckRepair:{}};
+    for(const m of (d.masters&&d.masters.length?d.masters:DEFAULT_MASTERS())){
+      d.stats.respect[m.id]=0;d.stats.fuckMess[m.id]=0;d.stats.fuckRepair[m.id]=0;
+    }
+  });
+  note('Статистика очищена');
+  refreshMenu();
+};
+$('#sec-clear-db').onclick=async()=>{
+  if(!confirm('Удалить ВСЕ запчасти, коробки и историю расхода? Статистика мастеров останется.'))return;
+  if(!confirm('Точно очистить базу? Это уйдёт в GitHub при синхронизации.'))return;
+  if(!(await confirmMainPassword('Пароль базы для очистки базы')))return note('Отменено или неверный пароль');
+  await mutate(d=>{d.parts=[];d.boxes=[];d.names={};d.log=[]});
+  note('База запчастей очищена');
+  $('#mdlg').close();
+  render();
+};
+async function wipeGithubRepo(){
+  if(!db.token) throw Error('Нет токена GitHub');
+  if(!netOk()) throw Error('Нет сети');
+  // данные репозитория и ветка
+  const repoRes=await api('');
+  if(!repoRes.ok) throw Error('Репозиторий: '+repoRes.status);
+  const repo=await repoRes.json();
+  const branch=repo.default_branch||'main';
+  // текущий commit
+  const refRes=await api('git/ref/heads/'+encodeURIComponent(branch));
+  if(!refRes.ok) throw Error('Ветка: '+refRes.status);
+  const ref=await refRes.json();
+  const parentSha=ref.object.sha;
+  // дерево всех файлов
+  const commitRes=await api('git/commits/'+parentSha);
+  if(!commitRes.ok) throw Error('Коммит: '+commitRes.status);
+  const commit=await commitRes.json();
+  const treeRes=await api('git/trees/'+commit.tree.sha+'?recursive=1');
+  if(!treeRes.ok) throw Error('Дерево: '+treeRes.status);
+  const tree=await treeRes.json();
+  const files=(tree.tree||[]).filter(x=>x.type==='blob');
+  // удаляем каждый файл через Contents API (нужен sha blob)
+  let deleted=0, failed=0;
+  for(const f of files){
+    try{
+      // актуальный sha из contents (надёжнее для Contents DELETE)
+      const metaRes=await api('contents/'+f.path.split('/').map(encodeURIComponent).join('/')+'?ref='+encodeURIComponent(branch));
+      if(metaRes.status===404){deleted++;continue}
+      if(!metaRes.ok){failed++;continue}
+      const meta=await metaRes.json();
+      const items=Array.isArray(meta)?meta:[meta];
+      for(const item of items){
+        if(item.type!=='file'||!item.sha)continue;
+        const delRes=await api('contents/'+item.path.split('/').map(encodeURIComponent).join('/'),{
+          method:'DELETE',
+          body:JSON.stringify({message:'Wipe: удаление '+item.path,sha:item.sha,branch})
+        });
+        if(delRes.ok||delRes.status===404) deleted++;
+        else failed++;
+      }
+    }catch{failed++}
+  }
+  return {deleted,failed,total:files.length,branch};
+}
+$('#sec-wipe').onclick=async()=>{
+  if(!confirm('ПОЛНОЕ удаление: все файлы в GitHub-репозитории, локальный кэш, сессия и статистика. Продолжить?'))return;
+  if(!confirm('Последнее предупреждение. Все файлы репозитория будут удалены через токен. Это необратимо.'))return;
+  if(!(await confirmMainPassword('Пароль базы для ПОЛНОГО удаления')))return note('Отменено или неверный пароль');
+  try{
+    note('Удаляю файлы из GitHub…');
+    $('#mdlg').close();
+    let gh='';
+    if(netOk()&&db.token){
+      try{
+        const r=await wipeGithubRepo();
+        gh=' GitHub: удалено '+r.deleted+' из '+r.total+(r.failed?' (ошибок: '+r.failed+')':'')+'.';
+      }catch(e){
+        gh=' GitHub: '+e.message+'.';
+      }
+    }else{
+      gh=' GitHub пропущен (нет сети или токена).';
+    }
+    // локальный сброс
+    db.parts=[];db.boxes=[];db.names={};db.log=[];
+    db.masters=DEFAULT_MASTERS();
+    db.stats={respect:{},fuckMess:{},fuckRepair:{}};
+    for(const m of db.masters){db.stats.respect[m.id]=0;db.stats.fuckMess[m.id]=0;db.stats.fuckRepair[m.id]=0}
+    try{
+      const idb=await idbOpen();
+      await new Promise((res,rej)=>{const tx=idb.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).clear();tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)});
+    }catch(e){}
+    clearSession();
+    secretOn=false;
+    note('Приложение сброшено.'+gh);
+    setTimeout(()=>location.reload(),1200);
+  }catch(e){alert('Ошибка: '+e.message)}
+};
+
+
+$('#del-box').onclick=()=>{
+  $('#mdlg').close();
+  const boxes=db.boxes.slice().sort((a,b)=>a-b);
+  const list=$('#box-del-list');
+  if(!boxes.length){
+    list.innerHTML='<p class="mut">Нет коробок</p>';
+  }else{
+    list.innerHTML=boxes.map(n=>{
+      const cnt=db.parts.filter(p=>String(p.box)===String(n)).length;
+      const nm=db.names[n]?' — '+esc(db.names[n]):'';
+      return `<button class="mi danger" data-del-box="${n}">№ ${n}${nm} <span class="mut">(${cnt} шт.)</span></button>`;
+    }).join('');
+  }
+  $('#box-del-dlg').showModal();
+};
+$('#box-del-cl').onclick=()=>$('#box-del-dlg').close();
+$('#box-del-list').onclick=e=>{
+  const b=e.target.closest('[data-del-box]');if(!b)return;
+  const n=Number(b.dataset.delBox);
+  const cnt=db.parts.filter(p=>String(p.box)===String(n)).length;
+  const nm=db.names[n]?(' «'+db.names[n]+'»'):'';
+  if(!confirm('Удалить коробку № '+n+nm+' и '+cnt+' запчастей в ней?'))return;
+  mutate(d=>{
+    d.boxes=d.boxes.filter(x=>Number(x)!==n);
+    delete d.names[n];
+    d.parts=d.parts.filter(p=>String(p.box)!==String(n));
+  });
+  if(String($('#bx').value)===String(n))$('#bx').value='';
+  $('#box-del-dlg').close();
+  note('Коробка № '+n+' удалена');
+  render();
+};
+
+$('#bchips').onclick=e=>{const c=e.target.closest('.bch');if(c){$('#bx').value=c.dataset.b;render()}};
+$('#qm').onclick=()=>{const q=$('#f_qty');q.value=Math.max(0,(+q.value||0)-1)};
+$('#qp').onclick=()=>{const q=$('#f_qty');q.value=(+q.value||0)+1};
+$('#dlg').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#sv').click()}};
+$('#sp').onchange=()=>['#pw','#pw2'].forEach(x=>$(x).type=$('#sp').checked?'text':'password');
+
+/* ===== Сканер штрих-кода ===== */
+let scanStream=null, scanTimer=null, scanBusy=false, zxingReader=null;
+function stopScanCam(){
+  if(scanTimer){clearInterval(scanTimer);scanTimer=null}
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
+  const v=$('#scan-video');if(v){v.srcObject=null}
+  scanBusy=false;
+}
+function showScanResult(code){
+  const p=parseBoxCode(code);
+  const box=p?p.n:null;
+  const el=$('#scan-result');
+  el.classList.remove('hide');
+  if(box==null||!db.boxes.includes(Number(box))){
+    el.innerHTML=`<div class="sr-head">Не найдено: <span class="mut">${esc(code)}</span></div><p class="mut">Коробка не найдена в базе. Можно сканировать дальше.</p>`;
+    snd('err');
+    return;
+  }
+  // подтянуть имя с этикетки, если в базе пусто
+  if(p.name && !db.names[box]){
+    mutate(d=>{if(!d.names[box])d.names[box]=p.name});
+  }
+  $('#bx').value=String(box);
+  const parts=db.parts.filter(x=>String(x.box)===String(box)).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  const title=db.names[box]?`№ ${box} · ${esc(db.names[box])}`:`№ ${box}`;
+  el.innerHTML=`<div class="sr-head">Коробка ${title}</div>`+
+    (parts.length?parts.map(x=>`<div class="sr-item"><span><b>${esc(x.name)}</b>${x.cat?' · '+esc(x.cat):''}<div class="mut">${esc(x.models||'')}${x.note?' · '+esc(x.note):''}</div></span><span class="qty">${x.qty>0?esc(x.qty)+' шт':'<span class="tag">0</span>'}</span></div>`).join('')
+      :'<p class="mut">В коробке пока пусто.</p>');
+  snd('ok');
+  render(); // обновить основной список на фоне
+}
+function openScanDlg(){
+  stopScanCam();
+  $('#scan-mode').classList.remove('hide');
+  $('#scan-work').classList.add('hide');
+  $('#scan-hw-box').classList.add('hide');
+  $('#scan-cam-box').classList.add('hide');
+  $('#scan-result').classList.add('hide');
+  $('#scan-result').innerHTML='';
+  $('#scan-input').value='';
+  $('#scan-dlg').showModal();
+}
+$('#scan-btn').onclick=openScanDlg;
+$('#scan-cl').onclick=()=>{$('#scan-dlg').close();stopScanCam()};
+$('#scan-close2').onclick=()=>{$('#scan-dlg').close();stopScanCam()};
+$('#scan-back').onclick=()=>{stopScanCam();$('#scan-mode').classList.remove('hide');$('#scan-work').classList.add('hide');$('#scan-result').classList.add('hide')};
+$('#scan-dlg').addEventListener('close',stopScanCam);
+
+$('#scan-hw').onclick=()=>{
+  $('#scan-mode').classList.add('hide');
+  $('#scan-work').classList.remove('hide');
+  $('#scan-hw-box').classList.remove('hide');
+  $('#scan-cam-box').classList.add('hide');
+  setTimeout(()=>{$('#scan-input').focus()},200);
+};
+let scanBuf='', scanLast=0;
+$('#scan-input').onkeydown=e=>{
+  // USB/Bluetooth сканеры быстро вводят символы и Enter
+  if(e.key==='Enter'){
+    e.preventDefault();
+    const code=($('#scan-input').value||scanBuf).trim();
+    scanBuf='';
+    $('#scan-input').value='';
+    if(code) showScanResult(code);
+    return;
+  }
+};
+$('#scan-input').addEventListener('input',()=>{
+  // на случай если сканер не шлёт Enter — срабатываем после паузы
+  clearTimeout($('#scan-input')._t);
+  $('#scan-input')._t=setTimeout(()=>{
+    const code=($('#scan-input').value||'').trim();
+    if(code.length>=3){showScanResult(code);$('#scan-input').value='';}
+  },300);
+});
+
+async function loadZXing(){
+  if(window.ZXing) return window.ZXing;
+  await new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+    s.onload=res;s.onerror=()=>rej(Error('Не удалось загрузить декодер штрих-кодов'));
+    document.head.appendChild(s);
+  });
+  return window.ZXing;
+}
+$('#scan-cam').onclick=async()=>{
+  $('#scan-mode').classList.add('hide');
+  $('#scan-work').classList.remove('hide');
+  $('#scan-cam-box').classList.remove('hide');
+  $('#scan-hw-box').classList.add('hide');
+  const st=$('#scan-cam-st');
+  st.textContent='Запрос доступа к камере…';
+  try{
+    // 1) BarcodeDetector (Chrome Android и др.)
+    if('BarcodeDetector' in window){
+      const det=new BarcodeDetector({formats:['code_128','code_39','ean_13','ean_8','qr_code','upc_a','upc_e']});
+      scanStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}}});
+      const video=$('#scan-video');
+      video.srcObject=scanStream; await video.play();
+      st.textContent='Наведите камеру на штрих-код';
+      scanTimer=setInterval(async()=>{
+        if(scanBusy)return;
+        try{
+          scanBusy=true;
+          const codes=await det.detect(video);
+          if(codes&&codes[0]&&codes[0].rawValue){
+            showScanResult(codes[0].rawValue);
+          }
+        }catch{}
+        finally{scanBusy=false}
+      },350);
+      return;
+    }
+    // 2) ZXing fallback
+    st.textContent='Загрузка декодера…';
+    const ZXing=await loadZXing();
+    scanStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
+    const video=$('#scan-video');
+    video.srcObject=scanStream; await video.play();
+    st.textContent='Наведите камеру на штрих-код';
+    const reader=new ZXing.BrowserMultiFormatReader();
+    zxingReader=reader;
+    reader.decodeFromStream(scanStream, video, (res,err)=>{
+      if(res&&res.text) showScanResult(res.text);
+    });
+  }catch(e){
+    st.textContent='Камера недоступна: '+(e.message||e);
+    snd('err');
+  }
+};
+
+</script></body></html>
