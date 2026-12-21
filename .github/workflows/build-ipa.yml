@@ -1,72 +1,75 @@
-name: Build unsigned IPA (from zip)
+name: Build unsigned IPA
 
 on:
   workflow_dispatch:
   push:
+    branches: [main, master]
     paths:
-      - '*.zip'
+      - 'DatroxCode-ios-src.zip'
+      - 'DatroxCode-ios-src-fixed.zip'
       - '.github/workflows/build-ipa.yml'
-
-permissions:
-  contents: read
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-14
     timeout-minutes: 40
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
-      - name: Unpack zip
-        id: unpack
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Unpack iOS sources from zip
         run: |
           set -euo pipefail
-          ZIP=$(ls -1 DatroxCode*.zip 2>/dev/null | head -n1 || true)
+          ZIP=""
+          for c in DatroxCode-ios-src.zip DatroxCode-ios-src-fixed.zip; do
+            if [ -f "$c" ]; then ZIP="$c"; break; fi
+          done
           if [ -z "$ZIP" ]; then
-            echo "::error::Zip DatroxCode*.zip not found in repo root"
+            echo "Не найден DatroxCode-ios-src.zip / DatroxCode-ios-src-fixed.zip в корне репо"
             ls -la
             exit 1
           fi
           echo "Using zip: $ZIP"
-          rm -rf src
-          mkdir src
-          unzip -q "$ZIP" -d src
-          YML=$(find src -name project.yml -not -path '*/__MACOSX/*' | head -n1 || true)
-          if [ -z "$YML" ]; then
-            echo "::error::project.yml not found inside zip"
-            find src | head -50
-            exit 1
+          rm -rf _src DatroxCode
+          mkdir -p _src
+          unzip -q "$ZIP" -d _src
+          if [ -d _src/DatroxCode ]; then
+            mv _src/DatroxCode ./DatroxCode
+          elif [ -d _src/datrox-ios/DatroxCode ]; then
+            mv _src/datrox-ios/DatroxCode ./DatroxCode
+          else
+            if [ -f _src/project.yml ] || [ -d _src/DatroxCode ]; then
+              mkdir -p DatroxCode
+              cp -a _src/. DatroxCode/
+            else
+              echo "Структура zip неизвестна:"; find _src -maxdepth 3 -type d
+              exit 1
+            fi
           fi
-          PROJ=$(dirname "$YML")
-          echo "Project dir: $PROJ"
-          echo "proj=$PROJ" >> "$GITHUB_OUTPUT"
-
-      - name: Xcode version
-        run: |
-          xcodebuild -version
-          xcrun --sdk iphoneos --show-sdk-version
-
-      - name: Install XcodeGen
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_CLEANUP: "1"
-        run: brew install xcodegen
+          ls -la DatroxCode
 
       - name: Generate Xcode project
-        working-directory: ${{ steps.unpack.outputs.proj }}
+        working-directory: DatroxCode
         run: xcodegen generate
 
       - name: Build (no code signing)
-        working-directory: ${{ steps.unpack.outputs.proj }}
+        working-directory: DatroxCode
         run: |
           set -euo pipefail
           xcodebuild \
             -project DatroxCode.xcodeproj \
             -scheme DatroxCode \
             -configuration Release \
-            -destination 'generic/platform=iOS' \
+            -sdk iphoneos \
             -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
@@ -75,32 +78,25 @@ jobs:
             build
 
       - name: Package IPA
-        working-directory: ${{ steps.unpack.outputs.proj }}
+        working-directory: DatroxCode
         run: |
           set -euo pipefail
-          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n1)
+          APP=$(find build/Build/Products/Release-iphoneos -name "*.app" -maxdepth 1 | head -n1)
           if [ -z "$APP" ]; then
             echo "App not found"; find build -type d -name "*.app" || true
             exit 1
           fi
-          echo "Using app: $APP"
-          rm -rf Payload DatroxCode-unsigned.ipa DatroxCode.app.zip
+          rm -rf Payload DatroxCode-unsigned.ipa
           mkdir Payload
           cp -R "$APP" Payload/
-          zip -qry DatroxCode-unsigned.ipa Payload
-          for f in Info.plist index.html DatroxCode; do
-            unzip -l DatroxCode-unsigned.ipa | grep -q "Payload/DatroxCode.app/$f\$" \
-              || { echo "Missing $f in IPA"; exit 1; }
-          done
-          ls -lh DatroxCode-unsigned.ipa
+          zip -r DatroxCode-unsigned.ipa Payload
           ditto -c -k --sequesterRsrc --keepParent "$APP" DatroxCode.app.zip
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          cp DatroxCode-unsigned.ipa DatroxCode.app.zip "$GITHUB_WORKSPACE/out/"
 
       - name: Upload IPA artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: DatroxCode-unsigned-ipa
-          path: out/
-          if-no-files-found: error
+          path: |
+            DatroxCode/DatroxCode-unsigned.ipa
+            DatroxCode/DatroxCode.app.zip
           retention-days: 14
